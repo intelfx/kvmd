@@ -303,6 +303,15 @@ end_of_file
 			-e '/^}/i\\tkey_mgmt=WPA-PSK-SHA256 WPA-PSK\n\tieee80211w=1' \
 			-i "$_wpa"
 	fi
+	if [ -n "$WIFI_REGDOM" ] \
+	&& grep -q -Fx 'WIRELESS_REGDOM="'"$WIFI_REGDOM"'"' /etc/conf.d/wireless-regdom; then
+		# If a regulatory domain is configured, also set it in the wpa_supplicant config.
+		# Only do this if the regdom is valid, i.e. if we found a matching line
+		# in /etc/conf.d/wireless-regdom previously.
+		sed -r \
+			-e '1i\country='"$WIFI_REGDOM"'\n' \
+			-i "$_wpa"
+	fi
 	systemctl enable "wpa_supplicant@$WIFI_IFACE.service" || true
 	need_reboot
 fi
